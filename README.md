@@ -16,7 +16,7 @@ VITE_SUPABASE_URL=https://<votre-projet>.supabase.co
 VITE_SUPABASE_ANON_KEY=<clé anon publique>
 ```
 
-`npm run build` vérifie le build frontend. `public/_headers` fournit des en-têtes de sécurité pour un hébergement statique qui prend en charge ce format. Vérifiez les en-têtes équivalents sur votre hébergeur et ajustez le CSP au domaine de production et aux fournisseurs réellement retenus.
+`npm run build` vérifie le build frontend. Le dépôt GitHub `assavendo/assaheb` est lié au projet Vercel `assaheb`. Le premier déploiement Vercel est `READY` sur `https://assaheb.vercel.app`; les variables publiques Supabase Vite sont configurées pour les environnements production, preview et développement. `public/_headers` fournit des en-têtes de sécurité pour un hébergement statique qui prend en charge ce format. Vérifiez les en-têtes équivalents sur votre hébergeur et ajustez le CSP au domaine de production et aux fournisseurs réellement retenus.
 
 ## Ce qui est codé
 
@@ -32,11 +32,11 @@ VITE_SUPABASE_ANON_KEY=<clé anon publique>
 - RLS multi-organisation, rôles, tables privées fournisseur/finance/audit, accès client par propriétaire/organisation. Les coûts fournisseurs sont isolés du catalogue public.
 - Espace client : services et détail de zone DNS en prévisualisation, gestion de compte/MFA, dashboard. Console admin : données de commandes réelles quand Supabase est actif, rôle admin + session MFA et action de synchronisation du catalogue.
 
-## Migrations — à lancer par vous
+## Migrations Supabase — appliquées au projet Assaheb
 
-Aucune migration n’a été appliquée à un projet Supabase depuis ce dépôt. Les fichiers sont dans `supabase/migrations/`. **Relisez-les et appliquez-les vous-même à votre projet de staging avant production.** Ils créent un noyau conséquent (profils, organisations/membres, catalogue et versions de prix, paniers/devis/commandes, domaines/DNS/DNSSEC, SSL, hébergement, paiement/factures, partenaires, support, audit, jobs, limites d’appels et fonctions SQL atomiques).
+Les six migrations de `supabase/migrations/` ont été exécutées avec succès sur le projet Supabase **assaheb** (`uptjosrsiyfbqzyrsdne`, région `eu-west-1`). L’historique distant confirme les six versions, de `20261212120124` à `20261212120156`. Le schéma comprend profils, organisations/membres, catalogue et versions de prix, paniers/devis/commandes, domaines/DNS/DNSSEC, SSL, hébergement, paiements/factures, partenaires, support, audit, jobs et fonctions SQL atomiques. Aucun achat ni paiement réel n’a été lancé.
 
-Workflow Supabase CLI standard :
+Les noms de fichiers locaux utilisent les mêmes versions que l’historique Supabase afin que `supabase db push` ne rejoue pas le schéma déjà appliqué. Pour un autre environnement, relisez les migrations et utilisez le workflow CLI standard :
 
 ```bash
 supabase login
@@ -44,11 +44,11 @@ supabase link --project-ref <project-ref>
 supabase db push
 ```
 
-La migration applique des policies RLS strictes : les services et données financières sensibles ne sont pas inscriptibles depuis le navigateur. Vérifiez les politiques sur votre copie, exécutez les tests multi-tenant/IDOR, puis appliquez la première fois à staging. Un nouveau profil reçoit le rôle `customer`. Après création d’un utilisateur admin dédié, attribuez son rôle via un canal d’administration DB contrôlé, activez sa MFA, puis utilisez la console. Ne modifiez jamais le rôle depuis le navigateur.
+Le schéma applique des policies RLS strictes : les services et données financières sensibles ne sont pas inscriptibles depuis le navigateur. Avant toute mise en production, exécutez les tests multi-tenant/IDOR et vérifiez les policies. Aucun compte administrateur n’a été créé : un nouveau profil reçoit `customer`. Créez un utilisateur admin dédié, attribuez son rôle par un canal DB contrôlé, activez sa MFA, puis utilisez la console. Ne modifiez jamais le rôle depuis le navigateur.
 
 ## Déployer les Edge Functions
 
-`supabase/config.toml` configure les fonctions publiques (recherche et contrôle de transfert, limitées par IP) et les fonctions qui nécessitent un JWT. Les secrets à ajouter dans les **Supabase Edge Function Secrets** (jamais dans `.env`, `VITE_*`, Git ou le bundle navigateur) sont notamment :
+`supabase/config.toml` cible le projet Supabase Assaheb et configure les fonctions publiques (recherche et contrôle de transfert, protégées par limitation de débit) et celles qui nécessitent un JWT. **Les migrations SQL sont en place, mais les Edge Functions ne sont pas encore déployées** : leur bundle dépend des modules partagés du dépôt et il faut les publier avec Supabase CLI après configuration des secrets. Ajoutez les secrets dans Supabase (jamais dans `.env`, `VITE_*`, Git ou le bundle navigateur) :
 
 ```text
 APP_ORIGIN=https://votre-domaine-public
@@ -96,7 +96,7 @@ Après un webhook signé, `apply_verified_payment_event` rapproche la devise et 
 
 ## Limites explicites avant mise en production
 
-- Aucune migration, clé DNA, clé PSP, configuration de compte, IP allowlist, domaine de marque ou règle fiscale n’a été fournie ou configurée.
+- Les migrations SQL ont été appliquées au projet Supabase Assaheb. Les clés DNA/PSP, l’allowlist IP, le domaine personnalisé et les règles fiscales restent à configurer.
 - Aucun paiement ne peut aboutir sans adaptateur PSP sélectionné et testé. Les commandes restent en attente et aucun fournisseur n’est appelé avant confirmation PSP.
 - Le catalogue d’exemples du mode démo n’est pas le vrai catalogue. En mode Supabase, les prix sont cachés tant que produits/prix n’ont pas été synchronisés et publiés par l’admin.
 - Les schémas d’API DNA doivent être validés en OTE. Les jobs ambigus passent en revue manuelle ; pas de retry fournisseur à l’aveugle.

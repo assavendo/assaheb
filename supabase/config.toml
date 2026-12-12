@@ -1,4 +1,4 @@
-project_id = "assaheb-platform"
+project_id = "uptjosrsiyfbqzyrsdne"
 
 [functions.domain-search]
 verify_jwt = false
