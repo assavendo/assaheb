@@ -360,11 +360,6 @@ create table if not exists public.notification_preferences (
   sms_enabled boolean not null default false, marketing_enabled boolean not null default false,
   timezone text not null default 'UTC', updated_at timestamptz not null default now()
 );
-create table if not exists public.notification_deliveries (
-  id uuid primary key default gen_random_uuid(), notification_id uuid references public.notifications(id) on delete set null,
-  template_key text not null, channel text not null, recipient_hash text, status text not null default 'queued',
-  attempt_count integer not null default 0, provider_message_id text, safe_error text, created_at timestamptz not null default now(), sent_at timestamptz
-);
 create table if not exists public.abuse_reports (
   id uuid primary key default gen_random_uuid(), reporter_id uuid references public.profiles(id), fqdn text, category text not null,
   description text not null, status text not null default 'open', assigned_to uuid references public.profiles(id),
@@ -422,6 +417,12 @@ create table if not exists public.notifications (
   organization_id uuid references public.organizations(id), channel text not null default 'portal', event_type text not null,
   title text not null, body text not null, read_at timestamptz, safe_metadata jsonb not null default '{}'::jsonb, created_at timestamptz not null default now()
 );
+create table if not exists public.notification_deliveries (
+  id uuid primary key default gen_random_uuid(), notification_id uuid references public.notifications(id) on delete set null,
+  template_key text not null, channel text not null, recipient_hash text, status text not null default 'queued',
+  attempt_count integer not null default 0, provider_message_id text, safe_error text, created_at timestamptz not null default now(), sent_at timestamptz
+);
+
 create table if not exists public.audit_logs (
   id bigint generated always as identity primary key, actor_id uuid references public.profiles(id), organization_id uuid references public.organizations(id),
   action text not null, resource_type text not null, resource_id text, result text not null default 'success',
