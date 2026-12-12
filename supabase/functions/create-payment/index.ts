@@ -11,7 +11,7 @@ Deno.serve(async(req)=>{
   const publicOrigin=Deno.env.get('APP_ORIGIN');if(!publicOrigin)return errorJson('payment_not_configured','Origine de paiement non configurée côté serveur.',503);
   const safeReturn=(value:unknown)=>{if(typeof value!=='string')return null;try{const u=new URL(value);return u.origin===publicOrigin?u.toString():null}catch{return null}};
   const success=safeReturn(successUrl),cancel=safeReturn(cancelUrl);if(!success||!cancel)return errorJson('invalid_return_url','URL de retour non autorisée.',400);
-  const adapter=getPaymentAdapter();const provider=Deno.env.get('PAYMENT_ADAPTER')!;const db=adminClient();
+  const provider=Deno.env.get('PAYMENT_ADAPTER')??'stripe';const adapter=getPaymentAdapter();const db=adminClient();
   const {data:order,error}=await db.from('orders').select('id,order_number,user_id,payment_status,fulfillment_status,total_minor,currency').eq('id',orderId).eq('user_id',auth.user.id).maybeSingle();
   if(error)throw error;if(!order)return errorJson('order_not_found','Commande introuvable.',404);
   if(order.payment_status==='paid')return errorJson('already_paid','Cette commande est déjà réglée.',409);

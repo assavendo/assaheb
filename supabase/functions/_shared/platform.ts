@@ -82,6 +82,7 @@ export function safeError(error: unknown) {
   const message = error instanceof Error ? error.message : 'unknown_error';
   if (message.includes('dna_not_configured')) return errorJson('provider_not_configured', 'Le connecteur de domaines n’est pas configuré côté serveur.', 503);
   if (message.includes('supabase_server_not_configured')) return errorJson('server_not_configured', 'La configuration serveur Supabase est incomplète.', 503);
+  if (message.includes('stripe_secret_key_not_configured')||message.includes('stripe_webhook_secret_not_configured')) return errorJson('payment_not_configured', 'Les clés Stripe doivent être configurées côté serveur avant tout paiement.', 503);
   if (message.includes('payment_adapter_')) return errorJson('payment_adapter_not_configured', 'Le PSP n’a pas encore d’adaptateur implémenté et configuré ; aucun paiement n’a été créé.', 503);
   if (message.includes('pii_encryption_key_not_configured')||message.includes('pii_encryption_key_must_be_32_bytes')) return errorJson('pii_encryption_not_configured', 'Le chiffrement applicatif des données de titulaire doit être configuré côté serveur.', 503);
   console.error('edge_function_error', { code: message.slice(0, 100) });
