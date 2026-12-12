@@ -1,0 +1,42 @@
+name: Deploy Supabase Edge Functions
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'supabase/functions/**'
+      - 'supabase/config.toml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Explain missing deployment credential
+        if: ${{ env.SUPABASE_ACCESS_TOKEN == '' }}
+        run: echo '::notice::Add SUPABASE_ACCESS_TOKEN in GitHub repository Actions secrets to enable CI deployments. Database migrations are already applied.'
+      - uses: supabase/setup-cli@v1
+        if: ${{ env.SUPABASE_ACCESS_TOKEN != '' }}
+        with:
+          version: latest
+      - name: Deploy public and authenticated functions
+        if: ${{ env.SUPABASE_ACCESS_TOKEN != '' }}
+        run: |
+          supabase functions deploy domain-search --project-ref uptjosrsiyfbqzyrsdne
+          supabase functions deploy domain-transfer-check --project-ref uptjosrsiyfbqzyrsdne
+          supabase functions deploy create-quote --project-ref uptjosrsiyfbqzyrsdne
+          supabase functions deploy create-order --project-ref uptjosrsiyfbqzyrsdne
+          supabase functions deploy create-payment --project-ref uptjosrsiyfbqzyrsdne
+          supabase functions deploy payment-webhook --project-ref uptjosrsiyfbqzyrsdne
+          supabase functions deploy catalog-sync --project-ref uptjosrsiyfbqzyrsdne
+          supabase functions deploy catalog-price --project-ref uptjosrsiyfbqzyrsdne
+          supabase functions deploy domain-action --project-ref uptjosrsiyfbqzyrsdne
+          supabase functions deploy ssl-action --project-ref uptjosrsiyfbqzyrsdne
+          supabase functions deploy fulfill-paid-order --no-verify-jwt --project-ref uptjosrsiyfbqzyrsdne

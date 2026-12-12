@@ -1,0 +1,38 @@
+name: Process paid-order fulfillment
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: assaheb-fulfillment-worker
+  cancel-in-progress: false
+
+jobs:
+  process-queue:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate worker secret
+        env:
+          FULFILLMENT_WORKER_SECRET: ${{ secrets.FULFILLMENT_WORKER_SECRET }}
+        run: test -n "$FULFILLMENT_WORKER_SECRET" || (echo 'FULFILLMENT_WORKER_SECRET is missing from GitHub Actions secrets.' >&2; exit 1)
+      - name: Claim and process queued jobs
+        env:
+          FULFILLMENT_WORKER_SECRET: ${{ secrets.FULFILLMENT_WORKER_SECRET }}
+        run: |
+          for attempt in $(seq 1 10); do
+            response=$(curl --fail-with-body --silent --show-error \
+              --request POST \
+              --header "x-assaheb-worker-token: ${FULFILLMENT_WORKER_SECRET}" \
+              --header 'content-type: application/json' \
+              --data '{}' \
+              'https://uptjosrsiyfbqzyrsdne.supabase.co/functions/v1/fulfill-paid-order')
+            echo "$response" | jq -c '{claimed, processed, reason, reconciliation: .reconciliation.status, fulfillmentStatus}'
+            if [ "$(echo "$response" | jq -r '.claimed // false')" != 'true' ]; then
+              break
+            fi
+          done

@@ -1,0 +1,9 @@
+node_modules/
+.venv/
+dist/
+.env
+.env.*
+!.env.example
+.DS_Store
+.cache/
+supabase/.temp/

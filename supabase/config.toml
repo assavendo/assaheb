@@ -1,0 +1,34 @@
+project_id = "uptjosrsiyfbqzyrsdne"
+
+[functions.domain-search]
+verify_jwt = false
+
+[functions.domain-transfer-check]
+verify_jwt = false
+
+[functions.create-quote]
+verify_jwt = true
+
+[functions.create-order]
+verify_jwt = true
+
+[functions.create-payment]
+verify_jwt = true
+
+[functions.catalog-sync]
+verify_jwt = true
+
+[functions.catalog-price]
+verify_jwt = true
+
+[functions.domain-action]
+verify_jwt = true
+
+[functions.ssl-action]
+verify_jwt = true
+
+[functions.payment-webhook]
+verify_jwt = false
+
+[functions.fulfill-paid-order]
+verify_jwt = false
