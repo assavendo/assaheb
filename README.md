@@ -16,7 +16,7 @@ VITE_SUPABASE_URL=https://<votre-projet>.supabase.co
 VITE_SUPABASE_ANON_KEY=<clé anon publique>
 ```
 
-`npm run build` vérifie le build frontend. Le dépôt GitHub `assavendo/assaheb` est lié au projet Vercel `assaheb`. Le premier déploiement Vercel est `READY` sur `https://assaheb.vercel.app`; les variables publiques Supabase Vite sont configurées pour les environnements production, preview et développement. `public/_headers` fournit des en-têtes de sécurité pour un hébergement statique qui prend en charge ce format. Vérifiez les en-têtes équivalents sur votre hébergeur et ajustez le CSP au domaine de production et aux fournisseurs réellement retenus.
+`npm run build` vérifie le build frontend. Le dépôt GitHub `assavendo/assaheb` est lié au projet Vercel `assaheb`. Le déploiement de production est `READY` sur `https://assaheb.vercel.app`; les variables publiques Supabase Vite sont configurées pour les environnements production, preview et développement. Des workflows GitHub Actions vérifient le build, publient les déploiements Vercel et peuvent déployer les Edge Functions. Pour activer ces déploiements automatiques, ajoutez les secrets `VERCEL_TOKEN` et `SUPABASE_ACCESS_TOKEN` dans les secrets Actions du dépôt. `public/_headers` fournit des en-têtes de sécurité pour un hébergement statique qui prend en charge ce format. Vérifiez les en-têtes équivalents sur votre hébergeur et ajustez le CSP au domaine de production et aux fournisseurs réellement retenus.
 
 ## Ce qui est codé
 

@@ -1,0 +1,48 @@
+name: Vercel deploy
+
+on:
+  push:
+    branches:
+      - main
+      - arena/3481c5e7-assaheb
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Explain missing deployment credential
+        if: ${{ env.VERCEL_TOKEN == '' }}
+        run: echo '::notice::Add VERCEL_TOKEN in GitHub repository Actions secrets to enable CI deployments. The current deployment was published directly through the Vercel integration.'
+      - name: Link Vercel project
+        if: ${{ env.VERCEL_TOKEN != '' }}
+        run: npx --yes vercel@latest link --yes --project assaheb --scope assavendo --token "$VERCEL_TOKEN"
+      - name: Pull Vercel environment
+        if: ${{ env.VERCEL_TOKEN != '' }}
+        run: npx --yes vercel@latest pull --yes --environment "${{ github.ref_name == 'main' && 'production' || 'preview' }}" --token "$VERCEL_TOKEN"
+      - name: Build Vercel output
+        if: ${{ env.VERCEL_TOKEN != '' }}
+        run: |
+          if [ "$GITHUB_REF_NAME" = "main" ]; then
+            npx --yes vercel@latest build --prod --token "$VERCEL_TOKEN"
+          else
+            npx --yes vercel@latest build --token "$VERCEL_TOKEN"
+          fi
+      - name: Deploy production
+        if: ${{ env.VERCEL_TOKEN != '' && github.ref_name == 'main' }}
+        run: npx --yes vercel@latest deploy --prebuilt --prod --token "$VERCEL_TOKEN"
+      - name: Deploy preview
+        if: ${{ env.VERCEL_TOKEN != '' && github.ref_name != 'main' }}
+        run: npx --yes vercel@latest deploy --prebuilt --token "$VERCEL_TOKEN"
